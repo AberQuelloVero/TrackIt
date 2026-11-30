@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Standard integrity checks: always run, whatever the value of the build flag.
+  check:
+    name: Lint, typecheck, test, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run check:no-cdn
+
+  # Evaluates `buildExecutable` in build.config.json (default: false).
+  config:
+    name: Read build flag
+    runs-on: ubuntu-latest
+    outputs:
+      build_executable: ${{ steps.flag.outputs.build_executable }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - id: flag
+        run: node scripts/read-build-flag.mjs
+      - name: Summary
+        run: echo "buildExecutable=${{ steps.flag.outputs.build_executable }}" >> "$GITHUB_STEP_SUMMARY"
+
+  # Runs only when `buildExecutable` is true: builds the Android APK (Capacitor) and publishes it as an artifact.
+  package-android:
+    name: Package Android APK
+    needs: [check, config]
+    if: needs.config.outputs.build_executable == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v4
+      - run: npm ci
+      - name: Check Capacitor configuration
+        run: |
+          if [ ! -f apps/web/capacitor.config.ts ]; then
+            echo "::error file=apps/web/capacitor.config.ts::Missing Capacitor config. See docs/en/ci-cd.md (Android packaging)."
+            exit 1
+          fi
+      - name: Build web assets
+        run: npm run build -w @trackit/web
+      - name: Add and sync the Android project
+        working-directory: apps/web
+        run: |
+          npx cap add android
+          npx cap sync android
+      - name: Assemble debug APK
+        working-directory: apps/web/android
+        run: ./gradlew --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v7
+        with:
+          name: trackit-android-debug-apk
+          path: apps/web/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

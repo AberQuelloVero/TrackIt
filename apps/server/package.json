@@ -1,0 +1,22 @@
+{
+  "name": "@trackit/server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TrackIt optional cloud backend: receives one-way sync pushes and stores them in SQLite",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "build": "node scripts/build.mjs",
+    "start": "node dist/main.js",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.4.3",
+    "@trackit/core": "*",
+    "fastify": "^5.12.8"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15"
+  }
+}
