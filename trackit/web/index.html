@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f5">
+  <title>TrackIt — finanze personali</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23315c45'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-size='40' font-family='sans-serif' fill='white'%3ET%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar"><div><span class="eyebrow">LE TUE FINANZE, CON CALMA</span><h1>Track<span>It</span></h1></div><span class="local-badge">● I tuoi dati restano qui</span></header>
+  <main>
+    <section class="hero">
+      <div><p class="eyebrow">UN PASSO ALLA VOLTA</p><h2>Fai spazio ai tuoi obiettivi.</h2><p>Un posto semplice per tenere traccia di ciò che conta.</p></div>
+      <a class="button" href="#nuovo">+ Nuovo movimento</a>
+    </section>
+    <nav aria-label="Sezioni" class="tabs">
+      <a href="#movimenti">Movimenti</a><a href="#ricorrenze">Ricorrenze</a><a href="#statistiche">Statistiche</a><a href="#previsioni">Previsioni</a><a href="#impostazioni">Impostazioni</a>
+    </nav>
+    <section id="movimenti">
+      <div class="section-title"><div><p class="eyebrow">IL TUO DIARIO</p><h2>Movimenti</h2></div></div>
+      <div class="filters">
+        <label>Vista <select id="granularity"><option value="month">Mensile</option><option value="year">Annuale</option><option value="day">Giornaliera</option></select></label>
+        <label>Periodo <input id="period" type="month"></label>
+        <label class="search">Cerca <input id="search" type="search" placeholder="Categoria, tag, note..."></label>
+      </div>
+      <div id="summary" class="cards"></div>
+      <div class="panel"><div class="panel-heading"><h3>La tua attività</h3><span id="count" class="muted"></span></div><div id="transactions"></div></div>
+    </section>
+    <section id="nuovo" class="panel">
+      <div class="section-title"><div><p class="eyebrow">AGGIUNGI UN DETTAGLIO</p><h2>Nuovo movimento</h2></div></div>
+      <form id="transaction-form" class="form-grid">
+        <label>Descrizione <input name="description" placeholder="Es. caffè"></label>
+        <label>Importo (€) <input name="amount" type="number" min="0.01" step="0.01" required placeholder="0,00"></label>
+        <label>Tipo <select name="type"><option value="expense">Spesa</option><option value="income">Entrata</option></select></label>
+        <label>Data <input name="date" type="date" required></label>
+        <label>Categoria <input name="category" placeholder="Facoltativa"></label>
+        <label>Tag <input name="tags" placeholder="Separati da virgola"></label>
+        <label>Pagamento <input name="payment" placeholder="Facoltativo"></label>
+        <label>Note <input name="notes" placeholder="Facoltative"></label>
+        <button type="submit">Salva movimento</button>
+      </form>
+    </section>
+    <section id="ricorrenze">
+      <div class="section-title"><div><p class="eyebrow">IN PROGRAMMA</p><h2>Ricorrenze</h2><p>Le ricorrenze automatiche vengono registrate quando apri l'app; le altre attendono conferma.</p></div></div>
+      <div id="due"></div><div id="rules" class="panel"></div>
+      <details class="panel"><summary>+ Aggiungi ricorrenza</summary>
+        <form id="rule-form" class="form-grid">
+          <label>Descrizione <input name="description" placeholder="Es. abbonamento"></label>
+          <label>Importo (€) <input name="amount" type="number" min="0.01" step="0.01" required></label>
+          <label>Tipo <select name="type"><option value="expense">Spesa</option><option value="income">Entrata</option></select></label>
+          <label>Categoria <input name="category" placeholder="Facoltativa"></label>
+          <label>Dal <input name="start" type="date" required></label>
+          <label>Al <input name="end" type="date"></label>
+          <label>Ogni <input name="interval" type="number" min="1" step="1" value="1" required></label>
+          <label>Unità <select name="unit"><option value="month">Mese</option><option value="week">Settimana</option><option value="day">Giorno</option><option value="year">Anno</option></select></label>
+          <label>Registrazione <select name="mode"><option value="manual">Conferma manuale</option><option value="auto">Automatica</option></select></label>
+          <button type="submit">Salva ricorrenza</button>
+        </form>
+      </details>
+    </section>
+    <section id="statistiche"><div class="section-title"><div><p class="eyebrow">UNO SGUARDO D'INSIEME</p><h2>Statistiche</h2><p>Calcolate sui movimenti registrati, nel periodo e con i filtri selezionati.</p></div></div><div id="stats" class="panel"></div></section>
+    <section id="previsioni"><div class="section-title"><div><p class="eyebrow">GUARDA AVANTI</p><h2>Previsioni</h2><p>Stime indicative, non consigli finanziari.</p></div></div><div id="forecast" class="panel"></div></section>
+    <section id="impostazioni"><div class="section-title"><div><p class="eyebrow">I TUOI DATI</p><h2>Impostazioni</h2></div></div>
+      <div class="panel"><p>Modalità locale attiva. La sincronizzazione è facoltativa e invia i dati in sospeso all'indirizzo configurato.</p>
+        <form id="sync-form" class="form-grid"><label>Endpoint cloud (HTTPS) <input name="url" type="url" placeholder="https://..."></label><button type="submit">Salva indirizzo</button><button type="button" id="sync" class="secondary">Sincronizza ora</button></form>
+        <p id="sync-status" class="muted" role="status"></p><p class="muted">I dati sono salvati nel browser di questo dispositivo. Cancellare i dati del browser li elimina.</p>
+      </div>
+    </section>
+  </main>
+  <footer>TrackIt · fatto per le tue finanze</footer>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
